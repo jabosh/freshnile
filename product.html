@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freshline - Mahsulot Tafsilotlari</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Top Info Bar (Desktop only) -->
+  <div class="header-top">
+    <div class="container header-top-left">
+      <span><i data-lucide="truck" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px;"></i> Bepul yetkazib berish shartlari bilan tanishing</span>
+    </div>
+    <div class="container header-top-right">
+      <a href="index.html">Bosh sahifa</a>
+      <a href="admin.html" class="admin-badge-btn"><i data-lucide="shield" style="width: 14px; height: 14px;"></i> Admin Panel</a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-main">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a href="index.html" class="logo">
+          <i data-lucide="droplet"></i>Freshline
+        </a>
+        
+        <!-- Actions (Desktop only) -->
+        <div class="header-actions">
+          <a href="index.html?wishlist=true#catalog" class="action-btn">
+            <i data-lucide="heart"></i>
+            <span>Saralanganlar</span>
+            <span class="badge" id="wishlistBadge" style="display: none;">0</span>
+          </a>
+          <a href="#" class="action-btn" onclick="toggleCartDrawer()">
+            <i data-lucide="shopping-bag"></i>
+            <span>Savatcha</span>
+            <span class="badge" id="cartBadge">0</span>
+          </a>
+        </div>
+      </div>
+      
+      <!-- Search redirection to index.html with suggestions -->
+      <div class="search-bar">
+        <i data-lucide="search" class="search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Mahsulotlarni qidirish..." onkeypress="handleSearchRedirect(event)" autocomplete="off">
+        <button class="search-clear-btn" id="searchClearBtn" onclick="clearSearch()"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <div class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item">
+      <i data-lucide="home"></i>
+      <span>Bosh sahifa</span>
+    </a>
+    <a href="index.html?wishlist=true#catalog" class="mobile-nav-item">
+      <i data-lucide="heart"></i>
+      <span>Sevimlilar</span>
+      <span class="badge" id="mobileWishlistBadge" style="display: none;">0</span>
+    </a>
+    <a href="#" class="mobile-nav-item" onclick="toggleCartDrawer()">
+      <i data-lucide="shopping-bag"></i>
+      <span>Savatcha</span>
+      <span class="badge" id="mobileCartBadge">0</span>
+    </a>
+    <a href="admin.html" class="mobile-nav-item">
+      <i data-lucide="shield"></i>
+      <span>Admin</span>
+    </a>
+  </div>
+
+  <main class="container" style="min-height: 70vh;">
+    <!-- Breadcrumb -->
+    <div style="margin-top: 24px; font-size: 14px; color: var(--gray-400);">
+      <a href="index.html" style="color: var(--primary); font-weight: 500;">Katalog</a> &gt; 
+      <span id="breadcrumbCategory" style="color: var(--primary); font-weight: 500;">...</span> &gt; 
+      <span id="breadcrumbTitle">...</span>
+    </div>
+
+    <!-- Product Profile Details -->
+    <section class="product-detail-grid" id="productDetailSection">
+      <!-- Left: Gallery -->
+      <div class="product-gallery">
+        <img id="productImage" src="assets/soap.png" alt="Loading...">
+      </div>
+
+      <!-- Right: Content details -->
+      <div class="product-info-box">
+        <span class="product-card-cat" id="productCategory" style="font-size: 14px;">Kategoriya</span>
+        <h1 class="product-title" id="productTitle">Yuklanmoqda...</h1>
+        
+        <!-- Ratings and View Stats -->
+        <div class="product-rating-reviews">
+          <div class="rating-stars" id="ratingStars">
+            <!-- stars -->
+          </div>
+          <span class="rating-value" id="ratingValue">0.0</span>
+          <a href="#reviews" class="reviews-link" id="reviewsCountText">0 ta sharh</a>
+          <span style="color: var(--gray-300);">|</span>
+          <span style="color: var(--gray-500); display: inline-flex; align-items: center; gap: 4px;">
+            <i data-lucide="eye" style="width: 16px; height: 16px;"></i> <span id="productViews">0</span> marta ko'rildi
+          </span>
+        </div>
+
+        <!-- Prices -->
+        <div class="product-price-section">
+          <span class="detail-current-price" id="productPrice">0 so'm</span>
+          <span class="detail-old-price" id="productOldPrice">0 so'm</span>
+          <span class="detail-discount-tag" id="productDiscount">-0%</span>
+        </div>
+
+        <!-- Description -->
+        <p class="product-desc" id="productDesc">Tafsilotlar yuklanmoqda...</p>
+
+        <!-- Specifications -->
+        <table class="specs-table" id="specsTable">
+          <!-- specifications render -->
+        </table>
+
+        <!-- Stock and Cart Actions -->
+        <div style="font-size: 14px; color: var(--gray-500); margin-bottom: 16px;">
+          Omborda: <strong id="productStock" style="color: var(--dark);">0 ta bor</strong>
+        </div>
+
+        <div class="action-row">
+          <div class="qty-selector" style="margin-bottom: 0;">
+            <button class="qty-btn" onclick="adjustQty(-1)">-</button>
+            <input type="text" id="qtyInput" class="qty-input" value="1" readonly>
+            <button class="qty-btn" onclick="adjustQty(1)">+</button>
+          </div>
+          <button class="btn-primary" style="flex-grow: 1; justify-content: center; padding: 16px;" onclick="addToCart()">
+            <i data-lucide="shopping-cart"></i> Savatchaga qo'shish
+          </button>
+          <button class="card-wishlist" id="detailWishlistBtn" onclick="toggleDetailWishlist()" style="position: static; width: 52px; height: 52px; border: 1px solid var(--gray-200); border-radius: var(--radius-md);">
+            <i data-lucide="heart"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="reviews-section" id="reviews">
+      <div class="reviews-header">
+        <h3>Mijozlar sharhlari</h3>
+        <button class="btn-primary" style="padding: 10px 20px;" onclick="openReviewModal()"><i data-lucide="pen-tool"></i> Fikr qoldirish</button>
+      </div>
+
+      <div class="reviews-layout">
+        <!-- Average metrics -->
+        <div class="reviews-summary">
+          <span class="overall-rating" id="avgRatingBig">0.0</span>
+          <div class="overall-stars" id="avgStarsBig">
+            <!-- stars -->
+          </div>
+          <span class="total-reviews-count" id="totalReviewsBig">Barcha sharhlar soni: 0 ta</span>
+        </div>
+
+        <!-- Reviews List -->
+        <div class="reviews-list" id="reviewsList">
+          <!-- dynamic comments -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Recommended Products -->
+    <section style="margin-bottom: 64px;">
+      <h3 style="font-size: 22px; margin-bottom: 24px; border-bottom: 1px solid var(--gray-200); padding-bottom: 12px;">Sizga yoqishi mumkin</h3>
+      <div class="products-grid" id="recommendedGrid">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Side Cart Drawer Overlay -->
+  <div class="cart-drawer-overlay" id="cartDrawerOverlay" onclick="toggleCartDrawer()"></div>
+
+  <!-- Side Cart Drawer -->
+  <div class="cart-drawer" id="cartDrawer">
+    <div class="cart-drawer-header">
+      <h3>Xarid savatchangiz</h3>
+      <button class="cart-drawer-close" onclick="toggleCartDrawer()"><i data-lucide="x"></i></button>
+    </div>
+    
+    <!-- Items Area -->
+    <div class="drawer-items-list" id="drawerItemsList">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Summary Details Footer -->
+    <div class="cart-drawer-footer">
+      <div class="drawer-summary-row">
+        <span>Jami summa:</span>
+        <span id="drawerSubtotal">0 so'm</span>
+      </div>
+      <a href="cart.html" class="btn-primary drawer-btn">
+        Rasmiylashtirish va to'lov <i data-lucide="credit-card"></i>
+      </a>
+    </div>
+  </div>
+
+  <!-- Write Review Modal -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal-content review-form-modal">
+      <button class="modal-close" onclick="closeReviewModal()"><i data-lucide="x"></i></button>
+      <h3>Fikr-mulohaza qoldirish</h3>
+      <form id="reviewForm" onsubmit="submitReview(event)">
+        <div class="form-group">
+          <label for="reviewAuthor">Ismingiz</label>
+          <input type="text" id="reviewAuthor" required placeholder="Masalan: Sardor Rustamov">
+        </div>
+        
+        <div class="form-group">
+          <label>Baholang (Yulduzlar)</label>
+          <div class="star-rating-picker" id="starPicker">
+            <i data-lucide="star" data-value="1" onclick="setStarRating(1)"></i>
+            <i data-lucide="star" data-value="2" onclick="setStarRating(2)"></i>
+            <i data-lucide="star" data-value="3" onclick="setStarRating(3)"></i>
+            <i data-lucide="star" data-value="4" onclick="setStarRating(4)"></i>
+            <i data-lucide="star" data-value="5" onclick="setStarRating(5)"></i>
+          </div>
+          <input type="hidden" id="selectedStars" value="5">
+        </div>
+
+        <div class="form-group">
+          <label for="reviewText">Fikringiz</label>
+          <textarea id="reviewText" required rows="4" placeholder="Mahsulot haqidagi fikrlaringizni batafsil yozing..."></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px;">
+          Fikrni yuborish
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script>
+    let currentProductId = null;
+    let reviewRating = 5;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      currentProductId = params.get('id');
+
+      if (!currentProductId) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      DB.trackView(currentProductId);
+
+      updateCartBadge();
+      updateWishlistBadge();
+      loadProductDetails();
+      loadReviews();
+      loadRecommendedProducts();
+      initStarHover();
+      setupSearchSuggestions();
+
+      window.addEventListener('cartUpdated', () => {
+        updateCartBadge();
+        renderCartDrawer();
+      });
+      
+      window.addEventListener('wishlistUpdated', () => {
+        updateWishlistBadge();
+        updateWishlistIconState();
+      });
+    });
+
+    // Custom Toast Alert
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      let icon = 'check-circle';
+      if (type === 'error') icon = 'alert-triangle';
+      if (type === 'info') icon = 'info';
+
+      toast.innerHTML = `
+        <i data-lucide="${icon}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => toast.classList.add('active'), 50);
+
+      setTimeout(() => {
+        toast.classList.remove('active');
+        setTimeout(() => toast.remove(), 400);
+      }, 3000);
+    }
+
+    // Sync icons
+    function updateCartBadge() {
+      const cart = DB.getCart();
+      const totalCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+      document.getElementById('cartBadge').innerText = totalCount;
+      document.getElementById('mobileCartBadge').innerText = totalCount;
+    }
+
+    function updateWishlistBadge() {
+      const wishlist = DB.getWishlist();
+      const count = wishlist.length;
+      
+      const badge = document.getElementById('wishlistBadge');
+      const mBadge = document.getElementById('mobileWishlistBadge');
+      
+      if (count > 0) {
+        badge.innerText = count;
+        badge.style.display = 'block';
+        mBadge.innerText = count;
+        mBadge.style.display = 'block';
+      } else {
+        badge.style.display = 'none';
+        mBadge.style.display = 'none';
+      }
+    }
+
+    // Cart Drawer Toggle logic
+    function toggleCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      const overlay = document.getElementById('cartDrawerOverlay');
+      
+      const isActive = drawer.classList.contains('active');
+      if (!isActive) {
+        renderCartDrawer();
+      }
+
+      drawer.classList.toggle('active');
+      overlay.classList.toggle('active');
+    }
+
+    function renderCartDrawer() {
+      const cart = DB.getCart();
+      const list = document.getElementById('drawerItemsList');
+      const subtotalEl = document.getElementById('drawerSubtotal');
+
+      if (cart.length === 0) {
+        list.innerHTML = `
+          <div style="text-align: center; padding: 48px 0; color: var(--gray-400);">
+            <i data-lucide="shopping-bag" style="width: 48px; height: 48px; margin-bottom: 12px; color: var(--gray-300);"></i>
+            <p>Savatchangiz hozircha bo'sh</p>
+          </div>
+        `;
+        subtotalEl.innerText = "0 so'm";
+        lucide.createIcons();
+        return;
+      }
+
+      list.innerHTML = cart.map(item => `
+        <div class="drawer-item">
+          <div class="drawer-item-img">
+            <img src="${item.image}" alt="${item.name}">
+          </div>
+          <div class="drawer-item-info">
+            <h4 class="drawer-item-title">${item.name}</h4>
+            <div class="drawer-item-price">${item.price.toLocaleString()} so'm</div>
+            <div class="drawer-item-qty">
+              <button class="drawer-qty-btn" onclick="adjustDrawerQty('${item.id}', -1)">-</button>
+              <span class="drawer-qty-val">${item.quantity}</span>
+              <button class="drawer-qty-btn" onclick="adjustDrawerQty('${item.id}', 1)">+</button>
+            </div>
+          </div>
+          <button style="color: var(--gray-400);" onclick="removeDrawerItem('${item.id}')">
+            <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      subtotalEl.innerText = `${subtotal.toLocaleString()} so'm`;
+      lucide.createIcons();
+    }
+
+    function adjustDrawerQty(productId, amount) {
+      const cart = DB.getCart();
+      const item = cart.find(i => i.id === productId);
+      if (item) {
+        const newQty = item.quantity + amount;
+        DB.updateCartQty(productId, newQty);
+        updateCartBadge();
+        renderCartDrawer();
+      }
+    }
+
+    function removeDrawerItem(productId) {
+      DB.removeFromCart(productId);
+      showToast("Mahsulot savatchadan o'chirildi", "info");
+      updateCartBadge();
+      renderCartDrawer();
+    }
+
+    // Live Search Suggestions logic
+    function setupSearchSuggestions() {
+      const input = document.getElementById('searchInput');
+      const sugDiv = document.getElementById('searchSuggestions');
+      const clearBtn = document.getElementById('searchClearBtn');
+
+      input.addEventListener('input', () => {
+        const query = input.value.trim().toLowerCase();
+        
+        if (query.length > 0) {
+          clearBtn.style.display = 'block';
+        } else {
+          clearBtn.style.display = 'none';
+          sugDiv.style.display = 'none';
+          return;
+        }
+
+        const products = DB.getProducts();
+        const matches = products.filter(p => p.name.toLowerCase().includes(query) || p.description.toLowerCase().includes(query)).slice(0, 4);
+
+        if (matches.length === 0) {
+          sugDiv.innerHTML = `
+            <div style="padding: 12px 18px; font-size: 13px; color: var(--gray-400); text-align: center;">
+              Mos keluvchi mahsulotlar topilmadi
+            </div>
+          `;
+        } else {
+          sugDiv.innerHTML = matches.map(p => `
+            <div class="suggestion-item" onclick="window.location.href='product.html?id=${p.id}'">
+              <div class="suggestion-img">
+                <img src="${p.image}" alt="${p.name}">
+              </div>
+              <div class="suggestion-info">
+                <span class="suggestion-title">${p.name}</span>
+                <span class="suggestion-price">${p.price.toLocaleString()} so'm</span>
+              </div>
+            </div>
+          `).join('');
+        }
+        sugDiv.style.display = 'block';
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-bar')) {
+          sugDiv.style.display = 'none';
+        }
+      });
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').style.display = 'none';
+      document.getElementById('searchSuggestions').style.display = 'none';
+    }
+
+    function handleSearchRedirect(event) {
+      if (event.key === 'Enter') {
+        const query = document.getElementById('searchInput').value;
+        window.location.href = `index.html?search=${encodeURIComponent(query)}#catalog`;
+      }
+    }
+
+    // Wishlist Toggle for Product Details
+    function toggleDetailWishlist() {
+      const added = DB.toggleWishlist(currentProductId);
+      if (added) {
+        showToast("Mahsulot saralanganlarga qo'shildi", "success");
+      } else {
+        showToast("Mahsulot saralanganlardan o'chirildi", "info");
+      }
+    }
+
+    function updateWishlistIconState() {
+      const btn = document.getElementById('detailWishlistBtn');
+      if (DB.isInWishlist(currentProductId)) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    }
+
+    // Load Product Profile
+    function loadProductDetails() {
+      const product = DB.getProductById(currentProductId);
+      if (!product) {
+        document.getElementById('productDetailSection').innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 64px 0; color: var(--gray-400);">
+            <i data-lucide="alert-circle" style="width: 64px; height: 64px; margin-bottom: 16px; color: var(--danger);"></i>
+            <h2>Kechirasiz, mahsulot topilmadi!</h2>
+            <p>Qidirilayotgan mahsulot bazada mavjud emas yoki o'chirilgan.</p>
+            <a href="index.html" class="btn-primary" style="margin-top: 24px; display: inline-flex;">Bosh sahifaga qaytish</a>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      document.title = `${product.name} - Freshline`;
+      document.getElementById('breadcrumbCategory').innerText = product.categoryName;
+      document.getElementById('breadcrumbTitle').innerText = product.name;
+      document.getElementById('productCategory').innerText = product.categoryName;
+      document.getElementById('productTitle').innerText = product.name;
+      document.getElementById('productDesc').innerText = product.description;
+      document.getElementById('productStock').innerText = `${product.stock} dona bor`;
+      document.getElementById('productViews').innerText = product.views || 0;
+      
+      document.getElementById('productImage').src = product.image;
+      document.getElementById('productImage').alt = product.name;
+
+      document.getElementById('ratingValue').innerText = product.rating;
+      document.getElementById('reviewsCountText').innerText = `${product.reviewsCount} ta sharh`;
+
+      updateWishlistIconState();
+
+      const starsDiv = document.getElementById('ratingStars');
+      starsDiv.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= Math.floor(product.rating)) {
+          starsDiv.innerHTML += `<i data-lucide="star" style="width: 16px; height: 16px; fill: currentColor;"></i>`;
+        } else if (i - 0.5 <= product.rating) {
+          starsDiv.innerHTML += `<i data-lucide="star-half" style="width: 16px; height: 16px; fill: currentColor;"></i>`;
+        } else {
+          starsDiv.innerHTML += `<i data-lucide="star" style="width: 16px; height: 16px; color: var(--gray-300);"></i>`;
+        }
+      }
+
+      document.getElementById('productPrice').innerText = `${product.price.toLocaleString()} so'm`;
+      if (product.oldPrice) {
+        document.getElementById('productOldPrice').innerText = `${product.oldPrice.toLocaleString()} so'm`;
+        document.getElementById('productOldPrice').style.display = 'inline';
+        const discount = Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100);
+        document.getElementById('productDiscount').innerText = `-${discount}% Chegirma`;
+        document.getElementById('productDiscount').style.display = 'inline';
+      } else {
+        document.getElementById('productOldPrice').style.display = 'none';
+        document.getElementById('productDiscount').style.display = 'none';
+      }
+
+      const specsTable = document.getElementById('specsTable');
+      specsTable.innerHTML = '';
+      if (product.specs) {
+        for (const [key, val] of Object.entries(product.specs)) {
+          specsTable.innerHTML += `
+            <tr>
+              <td class="specs-label">${key}</td>
+              <td class="specs-val">${val}</td>
+            </tr>
+          `;
+        }
+      }
+
+      lucide.createIcons();
+    }
+
+    function loadReviews() {
+      const reviews = DB.getReviews(currentProductId);
+      const product = DB.getProductById(currentProductId);
+
+      document.getElementById('avgRatingBig').innerText = product.rating;
+      document.getElementById('totalReviewsBig').innerText = `Jami sharhlar soni: ${reviews.length} ta`;
+
+      const avgStarsBig = document.getElementById('avgStarsBig');
+      avgStarsBig.innerHTML = '';
+      for (let i = 1; i <= 5; i++) {
+        if (i <= Math.floor(product.rating)) {
+          avgStarsBig.innerHTML += `<i data-lucide="star" style="fill: currentColor; width: 24px; height: 24px;"></i>`;
+        } else if (i - 0.5 <= product.rating) {
+          avgStarsBig.innerHTML += `<i data-lucide="star-half" style="fill: currentColor; width: 24px; height: 24px;"></i>`;
+        } else {
+          avgStarsBig.innerHTML += `<i data-lucide="star" style="color: var(--gray-300); width: 24px; height: 24px;"></i>`;
+        }
+      }
+
+      const listContainer = document.getElementById('reviewsList');
+      if (reviews.length === 0) {
+        listContainer.innerHTML = `
+          <div style="text-align: center; padding: 32px 0; color: var(--gray-400);">
+            <p>Ushbu mahsulotga hali fikrlar bildirilmagan. Birinchi bo'lib o'z fikringizni qoldiring!</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      listContainer.innerHTML = reviews.map(r => {
+        let starsHtml = '';
+        for (let i = 1; i <= 5; i++) {
+          starsHtml += i <= r.rating 
+            ? `<i data-lucide="star" style="fill: currentColor;"></i>` 
+            : `<i data-lucide="star" style="color: var(--gray-300);"></i>`;
+        }
+
+        return `
+          <div class="review-item">
+            <div class="review-meta">
+              <span class="review-author">${r.author}</span>
+              <span class="review-date">${r.date}</span>
+            </div>
+            <div class="review-stars">
+              ${starsHtml}
+            </div>
+            <p class="review-text">${r.text}</p>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function loadRecommendedProducts() {
+      const currentProduct = DB.getProductById(currentProductId);
+      if (!currentProduct) return;
+
+      const products = DB.getProducts();
+      const recommended = products
+        .filter(p => p.category === currentProduct.category && p.id !== currentProduct.id)
+        .slice(0, 3);
+
+      if (recommended.length < 3) {
+        const fillers = products
+          .filter(p => p.category !== currentProduct.category && p.id !== currentProduct.id)
+          .sort((a,b) => b.rating - a.rating)
+          .slice(0, 3 - recommended.length);
+        recommended.push(...fillers);
+      }
+
+      const grid = document.getElementById('recommendedGrid');
+      grid.innerHTML = recommended.map(p => {
+        const discount = p.oldPrice ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100) : 0;
+        const isLiked = DB.isInWishlist(p.id);
+
+        return `
+          <div class="product-card">
+            ${discount > 0 ? `<span class="badge-sale">-${discount}% Chegirma</span>` : ''}
+            <button class="card-wishlist ${isLiked ? 'active' : ''}" onclick="toggleWishlist('${p.id}', event)" style="z-index:10;">
+              <i data-lucide="heart" style="width: 18px; height: 18px;"></i>
+            </button>
+            <div class="product-card-img" onclick="window.location.href='product.html?id=${p.id}'">
+              <img src="${p.image}" alt="${p.name}">
+            </div>
+            <div class="product-card-info">
+              <span class="product-card-cat">${p.categoryName}</span>
+              <h3 class="product-card-title" onclick="window.location.href='product.html?id=${p.id}'">${p.name}</h3>
+              <div class="product-card-rating">
+                <i data-lucide="star" style="width: 14px; height: 14px; fill: currentColor;"></i>
+                <span class="rating-value">${p.rating}</span>
+                <span>(${p.reviewsCount} sharh)</span>
+              </div>
+              <div class="product-card-footer">
+                <div class="price-box">
+                  <span class="current-price">${p.price.toLocaleString()} so'm</span>
+                  ${p.oldPrice ? `<span class="old-price">${p.oldPrice.toLocaleString()} so'm</span>` : ''}
+                </div>
+                <button class="btn-add-cart" onclick="addRecommendedToCart('${p.id}', event)">
+                  <i data-lucide="shopping-cart" style="width: 18px; height: 18px;"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function toggleWishlist(productId, event) {
+      if (event) event.stopPropagation();
+      const added = DB.toggleWishlist(productId);
+      if (added) {
+        showToast("Mahsulot saralanganlarga qo'shildi", "success");
+      } else {
+        showToast("Mahsulot saralanganlardan o'chirildi", "info");
+      }
+      loadRecommendedProducts();
+    }
+
+    function addRecommendedToCart(productId, event) {
+      event.stopPropagation();
+      const success = DB.addToCart(productId, 1);
+      if (success) {
+        updateCartBadge();
+        showToast("Mahsulot xarid savatchasiga qo'shildi!", "success");
+      }
+    }
+
+    function adjustQty(amount) {
+      const input = document.getElementById('qtyInput');
+      let val = parseInt(input.value) + amount;
+      if (val < 1) val = 1;
+      input.value = val;
+    }
+
+    function addToCart() {
+      const qty = parseInt(document.getElementById('qtyInput').value);
+      const success = DB.addToCart(currentProductId, qty);
+      if (success) {
+        updateCartBadge();
+        showToast("Mahsulot savatchaga qo'shildi!", "success");
+      }
+    }
+
+    function initStarHover() {
+      const stars = document.querySelectorAll('#starPicker i');
+      stars.forEach((star, index) => {
+        if (index < reviewRating) {
+          star.classList.add('active');
+        }
+
+        star.addEventListener('mouseenter', () => {
+          stars.forEach((s, idx) => {
+            if (idx <= index) s.classList.add('active');
+            else s.classList.remove('active');
+          });
+        });
+
+        star.addEventListener('mouseleave', () => {
+          stars.forEach((s, idx) => {
+            if (idx < reviewRating) s.classList.add('active');
+            else s.classList.remove('active');
+          });
+        });
+      });
+    }
+
+    function setStarRating(rating) {
+      reviewRating = rating;
+      document.getElementById('selectedStars').value = rating;
+      
+      const stars = document.querySelectorAll('#starPicker i');
+      stars.forEach((s, idx) => {
+        if (idx < rating) s.classList.add('active');
+        else s.classList.remove('active');
+      });
+    }
+
+    function openReviewModal() {
+      document.getElementById('reviewModal').classList.add('active');
+    }
+
+    function closeReviewModal() {
+      document.getElementById('reviewModal').classList.remove('active');
+      document.getElementById('reviewForm').reset();
+      setStarRating(5);
+    }
+
+    function submitReview(event) {
+      event.preventDefault();
+      const author = document.getElementById('reviewAuthor').value;
+      const text = document.getElementById('reviewText').value;
+      const rating = parseInt(document.getElementById('selectedStars').value);
+
+      DB.addReview(currentProductId, { author, text, rating });
+      
+      closeReviewModal();
+      showToast("Fikringiz muvaffaqiyatli qabul qilindi!", "success");
+      
+      loadProductDetails();
+      loadReviews();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freshline - Savatcha va To'lov</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Top Info Bar (Desktop only) -->
+  <div class="header-top">
+    <div class="container header-top-left">
+      <span><i data-lucide="shield-check" style="width: 14px; height: 14px; vertical-align: middle; margin-right: 4px;"></i> Xavfsiz to'lov va kafolatlangan gigiena</span>
+    </div>
+    <div class="container header-top-right">
+      <a href="index.html">Bosh sahifa</a>
+      <a href="admin.html" class="admin-badge-btn"><i data-lucide="shield" style="width: 14px; height: 14px;"></i> Admin Panel</a>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="container header-main">
+      <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+        <a href="index.html" class="logo">
+          <i data-lucide="droplet"></i>Freshline
+        </a>
+        
+        <!-- Actions (Desktop only) -->
+        <div class="header-actions">
+          <a href="index.html" class="action-btn">
+            <i data-lucide="store"></i>
+            <span>Katalog</span>
+          </a>
+          <a href="cart.html" class="action-btn active" id="cartBtn">
+            <i data-lucide="shopping-bag"></i>
+            <span>Savatcha</span>
+            <span class="badge" id="cartBadge">0</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <div class="mobile-bottom-nav">
+    <a href="index.html" class="mobile-nav-item">
+      <i data-lucide="home"></i>
+      <span>Bosh sahifa</span>
+    </a>
+    <a href="index.html?wishlist=true#catalog" class="mobile-nav-item">
+      <i data-lucide="heart"></i>
+      <span>Sevimlilar</span>
+      <span class="badge" id="mobileWishlistBadge" style="display: none;">0</span>
+    </a>
+    <a href="cart.html" class="mobile-nav-item active">
+      <i data-lucide="shopping-bag"></i>
+      <span>Savatcha</span>
+      <span class="badge" id="mobileCartBadge">0</span>
+    </a>
+    <a href="admin.html" class="mobile-nav-item">
+      <i data-lucide="shield"></i>
+      <span>Admin</span>
+    </a>
+  </div>
+
+  <main class="container" style="min-height: 70vh; padding-top: 16px;">
+    <section class="cart-layout">
+      <!-- Left side: Cart items -->
+      <div class="cart-items-container">
+        <h2 class="cart-title">Sizning savatchangiz</h2>
+        
+        <div id="cartContent">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Right side: Receipt summary -->
+      <div class="checkout-summary-box" id="summaryBox" style="display: none;">
+        <h3 class="summary-title">Buyurtma tafsilotlari</h3>
+        
+        <div class="summary-row">
+          <span>Jami qiymat:</span>
+          <span id="subtotalText">0 so'm</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Chegirma:</span>
+          <span id="discountText" style="color: var(--danger);">0 so'm</span>
+        </div>
+
+        <div class="summary-row">
+          <span>Yetkazib berish:</span>
+          <span id="deliveryText">0 so'm</span>
+        </div>
+
+        <!-- Promo code -->
+        <div class="promo-box">
+          <input type="text" id="promoInput" placeholder="Kupon kodi (FRESH2026)">
+          <button onclick="applyPromo()">Kiritish</button>
+        </div>
+        <div id="promoMsg" style="font-size: 12px; margin-top: -16px; margin-bottom: 16px; font-weight: 600;"></div>
+
+        <div class="summary-row total">
+          <span>To'lanadigan jami:</span>
+          <span id="totalText">0 so'm</span>
+        </div>
+
+        <button class="btn-primary checkout-btn" onclick="openCheckoutModal()">
+          To'lovga o'tish <i data-lucide="credit-card"></i>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Checkout/Payment Information Modal -->
+  <div class="modal-overlay" id="checkoutModal">
+    <div class="modal-content checkout-modal-content">
+      <button class="modal-close" onclick="closeCheckoutModal()"><i data-lucide="x"></i></button>
+      <h3>To'lov ma'lumotlari</h3>
+      
+      <!-- Visual Card Preview -->
+      <div class="card-simulator-container">
+        <div class="visual-card" id="visualCard">
+          <div class="card-sim-header">
+            <div class="card-sim-chip"></div>
+            <div class="card-sim-logo" id="cardSimBrand">CARD</div>
+          </div>
+          <div class="card-sim-number" id="cardSimNumber">•••• •••• •••• ••••</div>
+          <div class="card-sim-footer">
+            <div class="card-holder-info">
+              <span class="card-sim-label">Karta egasi</span>
+              <span class="card-sim-holder" id="cardSimHolder">ISMI SHARIFI</span>
+            </div>
+            <div>
+              <span class="card-sim-label">Muddati</span>
+              <span class="card-sim-expiry" id="cardSimExpiry">MM/YY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Inputs -->
+      <form id="checkoutForm" onsubmit="processPayment(event)">
+        <h4 style="margin-bottom: 12px; border-bottom: 1px solid var(--gray-200); padding-bottom: 6px;">1. Yetkazib berish manzili</h4>
+        
+        <div class="form-group">
+          <label for="custName">Ism, Sharifingiz</label>
+          <input type="text" id="custName" required placeholder="Masalan: Sherzod Karimov">
+        </div>
+
+        <div class="form-group">
+          <label for="custPhone">Telefon raqamingiz</label>
+          <input type="text" id="custPhone" required placeholder="+998 90 123 45 67">
+        </div>
+
+        <h4 style="margin-top: 24px; margin-bottom: 12px; border-bottom: 1px solid var(--gray-200); padding-bottom: 6px;">2. Plastik karta rekvizitlari</h4>
+
+        <div class="form-group">
+          <label for="cardNumber">Karta raqami</label>
+          <input type="text" id="cardNumber" required placeholder="8600 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="form-group">
+            <label for="cardExpiry">Amal qilish muddati</label>
+            <input type="text" id="cardExpiry" required placeholder="MM/YY" maxlength="5" oninput="formatCardExpiry(this)">
+          </div>
+          <div class="form-group">
+            <label for="cardCvc">CVC/CVV</label>
+            <input type="password" id="cardCvc" required placeholder="***" maxlength="3">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 14px; margin-top: 16px;">
+          Tasdiqlash va To'lash <i data-lucide="shield-check"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SMS OTP verification Modal -->
+  <div class="modal-overlay" id="otpModal">
+    <div class="modal-content otp-modal-content">
+      <div class="otp-icon"><i data-lucide="message-square-code"></i></div>
+      <h3>SMS kodni kiriting</h3>
+      <p style="font-size: 14px; color: var(--gray-500);">Tranzaksiyani yakunlash uchun telefoningizga yuborilgan 4 xonali kodni kiriting.</p>
+      
+      <!-- Hint for presentation -->
+      <div style="margin-top: 8px; font-size: 12px; background: var(--primary-light); color: var(--primary-dark); padding: 4px; border-radius: 4px; display: inline-block;">
+        Demo kod: <strong>1234</strong>
+      </div>
+
+      <div class="otp-inputs">
+        <input type="text" class="otp-box" maxlength="1" onkeyup="focusNextOtp(this, 1)">
+        <input type="text" class="otp-box" maxlength="1" onkeyup="focusNextOtp(this, 2)">
+        <input type="text" class="otp-box" maxlength="1" onkeyup="focusNextOtp(this, 3)">
+        <input type="text" class="otp-box" maxlength="1" onkeyup="focusNextOtp(this, 4)">
+      </div>
+
+      <button class="btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="verifyOtp()">
+        Tasdiqlash
+      </button>
+
+      <a href="#" style="font-size: 13px; color: var(--gray-400); display: block; margin-top: 16px;" onclick="showToast('Demo rejimida yangi SMS yuborildi (kod: 1234)', 'info')">
+        SMS kodni qayta yuborish
+      </a>
+    </div>
+  </div>
+
+  <!-- Loading Modal -->
+  <div class="modal-overlay" id="loadingModal">
+    <div class="modal-content" style="max-width: 300px; padding: 40px; text-align: center;">
+      <div style="border: 4px solid var(--gray-200); border-top: 4px solid var(--primary); border-radius: 50%; width: 48px; height: 48px; margin: 0 auto 16px auto; animation: spin 1s linear infinite;"></div>
+      <h4 style="font-size: 16px;">Tranzaksiya tekshirilmoqda...</h4>
+    </div>
+  </div>
+
+  <!-- Success Payment Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal-content" style="max-width: 400px; padding: 40px; text-align: center;">
+      <div class="success-checkmark"><i data-lucide="check"></i></div>
+      <h3 style="font-size: 22px; margin-bottom: 8px;">To'lov muvaffaqiyatli!</h3>
+      <p style="font-size: 14px; color: var(--gray-500); margin-bottom: 24px;">Buyurtmangiz muvaffaqiyatli rasmiylashtirildi. Tez orada yetkazib berish bo'limi siz bilan bog'lanadi.</p>
+      <button class="btn-primary" style="width: 100%; justify-content: center; padding: 12px;" onclick="finishCheckout()">
+        Asosiy sahifaga qaytish
+      </button>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script>
+    let appliedDiscountPercent = 0;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCartBadge();
+      updateWishlistBadge();
+      renderCart();
+      window.addEventListener('cartUpdated', () => {
+        updateCartBadge();
+        renderCart();
+      });
+      window.addEventListener('wishlistUpdated', updateWishlistBadge);
+    });
+
+    // Custom Toast Alert System
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      let icon = 'check-circle';
+      if (type === 'error') icon = 'alert-triangle';
+      if (type === 'info') icon = 'info';
+
+      toast.innerHTML = `
+        <i data-lucide="${icon}"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => toast.classList.add('active'), 50);
+
+      setTimeout(() => {
+        toast.classList.remove('active');
+        setTimeout(() => toast.remove(), 400);
+      }, 3000);
+    }
+
+    function updateCartBadge() {
+      const cart = DB.getCart();
+      const totalCount = cart.reduce((acc, item) => acc + item.quantity, 0);
+      document.getElementById('cartBadge').innerText = totalCount;
+      document.getElementById('mobileCartBadge').innerText = totalCount;
+    }
+
+    function updateWishlistBadge() {
+      const wishlist = DB.getWishlist();
+      const count = wishlist.length;
+      const mBadge = document.getElementById('mobileWishlistBadge');
+      
+      if (count > 0) {
+        mBadge.innerText = count;
+        mBadge.style.display = 'block';
+      } else {
+        mBadge.style.display = 'none';
+      }
+    }
+
+    // Render cart items
+    function renderCart() {
+      const cart = DB.getCart();
+      const content = document.getElementById('cartContent');
+      const summaryBox = document.getElementById('summaryBox');
+
+      if (cart.length === 0) {
+        content.innerHTML = `
+          <div class="cart-empty-state">
+            <i data-lucide="shopping-cart"></i>
+            <p>Sizning savatchangiz hozircha bo'sh</p>
+            <a href="index.html" class="btn-primary">Xarid qilishni boshlash</a>
+          </div>
+        `;
+        summaryBox.style.display = 'none';
+        lucide.createIcons();
+        return;
+      }
+
+      summaryBox.style.display = 'block';
+      content.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-img">
+            <img src="${item.image}" alt="${item.name}">
+          </div>
+          <div class="cart-item-details">
+            <h4>${item.name}</h4>
+            <p>${item.price.toLocaleString()} so'm</p>
+          </div>
+          <div class="cart-qty-ctrl">
+            <button onclick="changeQty('${item.id}', -1)">-</button>
+            <span>${item.quantity}</span>
+            <button onclick="changeQty('${item.id}', 1)">+</button>
+          </div>
+          <div class="cart-item-price">
+            ${(item.price * item.quantity).toLocaleString()} so'm
+          </div>
+          <button class="btn-remove-item" onclick="removeItem('${item.id}')">
+            <i data-lucide="trash-2" style="width: 18px; height: 18px;"></i>
+          </button>
+        </div>
+      `).join('');
+
+      calculateSummary();
+      lucide.createIcons();
+    }
+
+    function changeQty(productId, amount) {
+      const cart = DB.getCart();
+      const item = cart.find(i => i.id === productId);
+      if (item) {
+        const newQty = item.quantity + amount;
+        DB.updateCartQty(productId, newQty);
+        updateCartBadge();
+        renderCart();
+      }
+    }
+
+    function removeItem(productId) {
+      DB.removeFromCart(productId);
+      showToast("Mahsulot savatchadan o'chirildi", "info");
+      updateCartBadge();
+      renderCart();
+    }
+
+    // Calculations
+    function calculateSummary() {
+      const cart = DB.getCart();
+      const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      const discount = subtotal * (appliedDiscountPercent / 100);
+      const delivery = (subtotal - discount > 50000 || subtotal === 0) ? 0 : 10000;
+      const total = subtotal - discount + delivery;
+
+      document.getElementById('subtotalText').innerText = `${subtotal.toLocaleString()} so'm`;
+      document.getElementById('discountText').innerText = `-${discount.toLocaleString()} so'm`;
+      document.getElementById('deliveryText').innerText = delivery === 0 ? 'Bepul' : `${delivery.toLocaleString()} so'm`;
+      document.getElementById('totalText').innerText = `${total.toLocaleString()} so'm`;
+    }
+
+    // Apply promo code logic
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const msg = document.getElementById('promoMsg');
+
+      if (code === 'FRESH2026') {
+        appliedDiscountPercent = 10;
+        msg.innerText = "Kupon qabul qilindi: 10% chegirma!";
+        msg.style.color = "var(--success)";
+        showToast("Chegirma kuponi muvaffaqiyatli kiritildi!", "success");
+      } else {
+        appliedDiscountPercent = 0;
+        msg.innerText = "Noto'g'ri kupon kodi!";
+        msg.style.color = "var(--danger)";
+        showToast("Noto'g'ri kupon kodi kiritildi!", "error");
+      }
+
+      calculateSummary();
+    }
+
+    // Checkout Modals management
+    function openCheckoutModal() {
+      document.getElementById('checkoutModal').classList.add('active');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkoutModal').classList.remove('active');
+      document.getElementById('checkoutForm').reset();
+      resetVisualCard();
+    }
+
+    // Visual credit card formatting & mirroring
+    function formatCardNumber(input) {
+      let value = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+      let formatted = '';
+      for (let i = 0; i < value.length; i++) {
+        if (i > 0 && i % 4 === 0) formatted += ' ';
+        formatted += value[i];
+      }
+      input.value = formatted;
+
+      const displayNum = document.getElementById('cardSimNumber');
+      displayNum.innerText = formatted || '•••• •••• •••• ••••';
+
+      const brand = document.getElementById('cardSimBrand');
+      const cardBg = document.getElementById('visualCard');
+      
+      if (value.startsWith('8600')) {
+        brand.innerText = 'UZCARD';
+        cardBg.style.background = 'linear-gradient(135deg, hsl(207, 85%, 45%), hsl(207, 75%, 25%))';
+      } else if (value.startsWith('9860')) {
+        brand.innerText = 'HUMO';
+        cardBg.style.background = 'linear-gradient(135deg, hsl(175, 70%, 40%), hsl(175, 60%, 20%))';
+      } else if (value.startsWith('4')) {
+        brand.innerText = 'VISA';
+        cardBg.style.background = 'linear-gradient(135deg, hsl(220, 50%, 25%), hsl(220, 40%, 15%))';
+      } else if (value.startsWith('5')) {
+        brand.innerText = 'MASTERCARD';
+        cardBg.style.background = 'linear-gradient(135deg, hsl(15, 70%, 45%), hsl(355, 70%, 40%))';
+      } else {
+        brand.innerText = 'CARD';
+        cardBg.style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+      }
+    }
+
+    function formatCardExpiry(input) {
+      let value = input.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+      let formatted = '';
+      if (value.length > 2) {
+        formatted = value.substring(0, 2) + '/' + value.substring(2, 4);
+      } else {
+        formatted = value;
+      }
+      input.value = formatted;
+      document.getElementById('cardSimExpiry').innerText = formatted || 'MM/YY';
+    }
+
+    document.getElementById('custName').addEventListener('input', (e) => {
+      const val = e.target.value.toUpperCase();
+      document.getElementById('cardSimHolder').innerText = val || 'ISMI SHARIFI';
+    });
+
+    function resetVisualCard() {
+      document.getElementById('cardSimNumber').innerText = '•••• •••• •••• ••••';
+      document.getElementById('cardSimHolder').innerText = 'ISMI SHARIFI';
+      document.getElementById('cardSimExpiry').innerText = 'MM/YY';
+      document.getElementById('cardSimBrand').innerText = 'CARD';
+      document.getElementById('visualCard').style.background = 'linear-gradient(135deg, var(--primary), var(--secondary))';
+    }
+
+    function processPayment(event) {
+      event.preventDefault();
+      document.getElementById('checkoutModal').classList.remove('active');
+      const loader = document.getElementById('loadingModal');
+      loader.classList.add('active');
+
+      setTimeout(() => {
+        loader.classList.remove('active');
+        document.getElementById('otpModal').classList.add('active');
+      }, 2000);
+    }
+
+    function focusNextOtp(input, index) {
+      if (input.value.length === 1 && index < 4) {
+        document.querySelectorAll('.otp-box')[index].focus();
+      }
+    }
+
+    function verifyOtp() {
+      const inputs = document.querySelectorAll('.otp-box');
+      let code = '';
+      inputs.forEach(input => code += input.value);
+
+      if (code === '1234') {
+        document.getElementById('otpModal').classList.remove('active');
+        saveCreatedOrder();
+        DB.clearCart();
+        document.getElementById('successModal').classList.add('active');
+      } else {
+        showToast("SMS kod noto'g'ri! Qayta kiriting (1234).", "error");
+        inputs.forEach(input => input.value = '');
+        inputs[0].focus();
+      }
+    }
+
+    function saveCreatedOrder() {
+      const cart = DB.getCart();
+      const customer = document.getElementById('custName').value;
+      const phone = document.getElementById('custPhone').value;
+      const cardNum = document.getElementById('cardNumber').value.trim();
+
+      let cardBrand = 'Uzcard';
+      if (cardNum.startsWith('9860')) cardBrand = 'Humo';
+      if (cardNum.startsWith('4')) cardBrand = 'Visa';
+      if (cardNum.startsWith('5')) cardBrand = 'Mastercard';
+
+      const subtotal = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+      const discount = subtotal * (appliedDiscountPercent / 100);
+      const delivery = (subtotal - discount > 50000) ? 0 : 10000;
+      const finalTotal = subtotal - discount + delivery;
+
+      DB.addOrder({
+        customer: customer,
+        phone: phone,
+        items: cart,
+        total: finalTotal,
+        paymentMethod: cardBrand
+      });
+    }
+
+    function finishCheckout() {
+      document.getElementById('successModal').classList.remove('active');
+      window.location.href = 'index.html';
+    }
+  </script>
+
+  <style>
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</body>
+</html>
